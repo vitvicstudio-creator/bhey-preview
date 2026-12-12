@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Berkah Sofa Workshop — Sofa Minimalis & Custom Berkualitas</title>
+  <meta name="description" content="Pusat pembuatan sofa custom minimalis, sofa L, 3-2-1, dan servis sofa bergaransi langsung dari workshop pengrajin." />
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --dark: #2c1e16;
+      --wood: #8b5a2b;
+      --gold: #c88a36;
+      --text: #332924;
+      --muted: #6f6259;
+      --border: #e6ddd2;
+      --green: #16a34a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 85px;
+    }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 18px; }
+
+    /* Navbar */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(250, 247, 242, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; justify-content: space-between; align-items: center; padding: 14px 0;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; color: var(--dark); display: flex; align-items: center; gap: 8px; }
+    .brand span { color: var(--wood); }
+    .nav-links { display: flex; gap: 16px; align-items: center; font-size: 0.9rem; font-weight: 600; }
+    .nav-links a:hover { color: var(--wood); }
+    .nav-wa {
+      background: var(--green); color: #fff !important; padding: 8px 14px; border-radius: 8px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 46px 0 38px; text-align: center;
+      background: linear-gradient(180deg, #f3ece1 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; background: #efe4d4; color: var(--wood);
+      font-weight: 700; font-size: 0.82rem; padding: 6px 14px; border-radius: 999px;
+      margin-bottom: 14px; border: 1px solid #dfd0ba;
+    }
+    .hero h1 {
+      font-size: clamp(1.7rem, 4.5vw, 2.6rem); color: var(--dark);
+      line-height: 1.22; margin-bottom: 14px; font-weight: 800;
+    }
+    .hero h1 span { color: var(--wood); }
+    .hero p { max-width: 650px; margin: 0 auto 24px; color: var(--muted); }
+    .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: 12px 22px; border-radius: 10px; font-weight: 700; cursor: pointer;
+      border: none; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 8px;
+      transition: 0.2s;
+    }
+    .btn-wood { background: var(--dark); color: #fff; }
+    .btn-wood:hover { background: var(--wood); }
+    .btn-outline { background: #fff; color: var(--dark); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--wood); }
+
+    section { padding: 44px 0; }
+    .sec-head { text-align: center; margin-bottom: 26px; }
+    .sec-head h2 { font-size: 1.6rem; color: var(--dark); margin-bottom: 6px; }
+    .sec-head p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Filter Tabs */
+    .filters { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }
+    .f-btn {
+      padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; color: var(--muted); font-weight: 600; cursor: pointer; font-size: 0.88rem;
+    }
+    .f-btn.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+
+    /* Grid Katalog */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(44, 30, 22, 0.04);
+    }
+    .card.hidden { display: none; }
+    .thumb {
+      height: 180px; background: #efe8dd; display: flex; align-items: center;
+      justify-content: center; position: relative; padding: 16px;
+    }
+    .thumb-tag {
+      position: absolute; top: 10px; left: 10px; background: var(--dark); color: #fff;
+      font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 6px;
+    }
+    .card-body { padding: 18px; }
+    .card-body h3 { font-size: 1.12rem; color: var(--dark); margin-bottom: 6px; }
+    .spec { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+    .price { font-size: 1.05rem; font-weight: 800; color: var(--wood); margin-bottom: 14px; }
+    .btn-wa-card {
+      width: 100%; padding: 10px; border-radius: 8px; border: none;
+      background: var(--green); color: #fff; font-weight: 700; cursor: pointer; font-size: 0.9rem;
+    }
+    .btn-wa-card:hover { filter: brightness(1.06); }
+
+    /* Hybrid Kalkulator */
+    .calc-box {
+      background: var(--surface); border: 2px solid var(--gold); border-radius: 16px;
+      padding: 24px; max-width: 760px; margin: 0 auto;
+      box-shadow: 0 10px 30px rgba(139, 90, 43, 0.08);
+    }
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--dark); }
+    .field select, .field input[type="range"] { width: 100%; }
+    .field select {
+      padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 0.95rem; color: var(--dark);
+    }
+    .range-val {
+      display: inline-block; background: var(--dark); color: #fff;
+      padding: 2px 10px; border-radius: 6px; font-size: 0.82rem; margin-left: 6px;
+    }
+    .result-box {
+      margin-top: 16px; background: #fdf6eb; border: 1px dashed var(--gold);
+      border-radius: 12px; padding: 18px; text-align: center;
+    }
+    .result-label { font-size: 0.88rem; color: var(--muted); }
+    .result-price { font-size: 1.65rem; font-weight: 800; color: var(--wood); margin: 4px 0 8px; }
+    .result-note { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+
+    /* Keunggulan & Testimoni */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    .feat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    }
+    .feat-card h4 { color: var(--dark); margin-bottom: 4px; font-size: 1rem; }
+    .feat-card p { color: var(--muted); font-size: 0.88rem; }
+
+    .testi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    }
+    .stars { color: #eab308; margin-bottom: 6px; font-size: 0.9rem; }
+    .testi-card p { font-size: 0.9rem; font-style: italic; margin-bottom: 10px; }
+    .testi-author { font-size: 0.82rem; font-weight: 700; color: var(--wood); }
+
+    /* Workshop & Sosmed */
+    .info-box {
+      background: var(--dark); color: #f5efe6; border-radius: 16px; padding: 26px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;
+    }
+    .info-box h3 { color: #fbbf24; margin-bottom: 10px; }
+    .info-box p { font-size: 0.9rem; color: #d6ccc2; margin-bottom: 8px; }
+    .soc-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .soc-pill {
+      background: rgba(255,255,255,0.1); padding: 7px 14px; border-radius: 8px;
+      font-size: 0.85rem; font-weight: 600; border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    footer { text-align: center; padding: 24px 18px; color: var(--muted); font-size: 0.84rem; }
+    .float-wa {
+      position: fixed; right: 18px; bottom: 18px; z-index: 60;
+      background: var(--green); color: #fff; font-weight: 800; padding: 12px 18px;
+      border-radius: 999px; box-shadow: 0 8px 20px rgba(0,0,0,0.22); font-size: 0.92rem;
+    }
+    @media (max-width: 600px) {
+      .nav-links .hide-mob { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <div class="brand">🛋️ <span>Berkah</span> Sofa</div>
+      <div class="nav-links">
+        <a href="#katalog" class="hide-mob">Katalog</a>
+        <a href="#kalkulator" class="hide-mob">Hitung Harga</a>
+        <a href="#lokasi" class="hide-mob">Workshop</a>
+        <a href="#" onclick="bukaWADasar(event)" class="nav-wa">Chat WA</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="badge">🛠️ Langsung dari Pengrajin • Bisa Custom Ukuran & Warna</div>
+      <h1>Sofa Ruang Tamu Mewah, Empuk & <span>Awet Bertahun-tahun</span></h1>
+      <p>
+        Bebas pilih model, ukuran pas ruang tamu Anda, serta pilihan kain Oscar, Beludru, atau Linen. Harga pengrajin lebih hemat dengan garansi rangka & busa!
+      </p>
+      <div class="hero-btns">
+        <a href="#katalog" class="btn btn-wood">🛋️ Lihat Katalog Sofa</a>
+        <a href="#kalkulator" class="btn btn-outline">🧮 Hitung Estimasi Custom</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Katalog Produk -->
+  <section id="katalog" class="container">
+    <div class="sec-head">
+      <h2>Koleksi Sofa Pilihan (Data Dummy)</h2>
+      <p>Pilih model yang Anda suka, lalu klik pesan untuk konsultasi warna kain & ongkir via WhatsApp</p>
+    </div>
+
+    <div class="filters">
+      <button class="f-btn active" onclick="filterProduk('semua', this)">Semua Model</button>
+      <button class="f-btn" onclick="filterProduk('sofa-l', this)">Sofa L</button>
+      <button class="f-btn" onclick="filterProduk('3-seater', this)">3 Seater / Set</button>
+      <button class="f-btn" onclick="filterProduk('sofabed', this)">Sofa Bed</button>
+      <button class="f-btn" onclick="filterProduk('servis', this)">Servis / Ganti Kain</button>
+    </div>
+
+    <div class="grid-3">
+      <!-- Produk 1 -->
+      <div class="card" data-kat="sofa-l">
+        <div class="thumb">
+          <span class="thumb-tag">🔥 Terlaris</span>
+          <!-- Nanti ganti tag <svg> ini dengan <img src="foto-sofa-l.jpg" style="width:100%;height:100%;object-fit:cover;"> -->
+          <svg width="160" height="100" viewBox="0 0 160 100" fill="none">
+            <rect x="15" y="40" width="130" height="35" rx="8" fill="#8b5a2b"/>
+            <rect x="15" y="25" width="95" height="22" rx="6" fill="#a47148"/>
+            <rect x="105" y="40" width="40" height="48" rx="8" fill="#70451f"/>
+            <rect x="20" y="75" width="8" height="10" fill="#2c1e16"/>
+            <rect x="132" y="85" width="8" height="10" fill="#2c1e16"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <h3>Sofa L Minimalis Sudut</h3>
+          <p class="spec">Ukuran standar 210 x 160 cm • Busa High-Density + 4 bantal peluk</p>
+          <div class="price">Mulai Rp 3.200.000</div>
+          <button class="btn-wa-card" onclick="tanyaProduk('Sofa L Minimalis Sudut (Mulai Rp 3,2jt)')">💬 Tanya / Pesan via WA</button>
+        </div>
+      </div>
+
+      <!-- Produk 2 -->
+      <div class="card" data-kat="3-seater">
+        <div class="thumb">
+          <span class="thumb-tag">Elegan</span>
+          <svg width="160" height="100" viewBox="0 0 160 100" fill="none">
+            <rect x="20" y="32" width="120" height="24" rx="6" fill="#6b7280"/>
+            <rect x="15" y="48" width="130" height="26" rx="7" fill="#4b5563"/>
+            <rect x="12" y="40" width="14" height="34" rx="5" fill="#374151"/>
+            <rect x="134" y="40" width="14" height="34" rx="5" fill="#374151"/>
+            <rect x="24" y="74" width="7" height="11" fill="#2c1e16"/>
+            <rect x="129" y="74" width="7" height="11" fill="#2c1e16"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <h3>Sofa 3 Seater Scandinavian</h3>
+          <p class="spec">Panjang 200 cm • Kaki kayu jati solid • Kain Linen anti-gerah</p>
+          <div class="price">Mulai Rp 2.650.000</div>
+          <button class="btn-wa-card" onclick="tanyaProduk('Sofa 3 Seater Scandinavian (Mulai Rp 2,65jt)')">💬 Tanya / Pesan via WA</button>
+        </div>
+      </div>
+
+      <!-- Produk 3 -->
+      <div class="card" data-kat="3-seater">
+        <div class="thumb">
+          <span class="thumb-tag">Mewah</span>
+          <svg width="160" height="100" viewBox="0 0 160 100" fill="none">
+            <rect x="18" y="28" width="124" height="30" rx="10" fill="#7c2d12"/>
+            <rect x="14" y="50" width="132" height="25" rx="7" fill="#9a3412"/>
+            <circle cx="45" cy="42" r="2.5" fill="#fbbf24"/>
+            <circle cx="80" cy="42" r="2.5" fill="#fbbf24"/>
+            <circle cx="115" cy="42" r="2.5" fill="#fbbf24"/>
+            <rect x="22" y="75" width="8" height="10" fill="#2c1e16"/>
+            <rect x="130" y="75" width="8" height="10" fill="#2c1e16"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <h3>Set Ruang Tamu Chesterfield 3-2-1</h3>
+          <p class="spec">Kancing tanam klasik • Bahan Kulit Oscar / Beludru Premium</p>
+          <div class="price">Mulai Rp 6.500.000</div>
+          <button class="btn-wa-card" onclick="tanyaProduk('Set Chesterfield 3-2-1 (Mulai Rp 6,5jt)')">💬 Tanya / Pesan via WA</button>
+        </div>
+      </div>
+
+      <!-- Produk 4 -->
+      <div class="card" data-kat="sofabed">
+        <div class="thumb">
+          <span class="thumb-tag">Praktis 2-in-1</span>
+          <svg width="160" height="100" viewBox="0 0 160 100" fill="none">
+            <rect x="18" y="45" width="124" height="26" rx="6" fill="#0f766e"/>
+            <rect x="22" y="30" width="116" height="18" rx="5" fill="#14b8a6"/>
+            <rect x="26" y="71" width="7" height="12" fill="#2c1e16"/>
+            <rect x="127" y="71" width="7" height="12" fill="#2c1e16"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <h3>Sofa Bed Lipat Multi-Fungsi</h3>
+          <p class="spec">Ukuran 180 x 110 cm saat dibuka • Cocok untuk ruang santai & apartemen</p>
+          <div class="price">Mulai Rp 1.950.000</div>
+          <button class="btn-wa-card" onclick="tanyaProduk('Sofa Bed Lipat Multi-Fungsi (Mulai Rp 1,95jt)')">💬 Tanya / Pesan via WA</button>
+        </div>
+      </div>
+
+      <!-- Produk 5 -->
+      <div class="card" data-kat="servis">
+        <div class="thumb">
+          <span class="thumb-tag">Hemat 50%</span>
+          <svg width="160" height="100" viewBox="0 0 160 100" fill="none">
+            <circle cx="80" cy="50" r="32" fill="#d97706" opacity="0.25"/>
+            <path d="M55 62 L105 38 M65 35 L95 65" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <h3>Jasa Servis & Ganti Kain Sofa Lama</h3>
+          <p class="spec">Tambah busa kempes, perbaiki per/rangka, & ganti kulit/kain baru seperti baru</p>
+          <div class="price">Mulai Rp 900.000</div>
+          <button class="btn-wa-card" onclick="tanyaProduk('Jasa Servis / Ganti Kain Sofa Lama')">💬 Konsultasi Servis via WA</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FITUR HYBRID: KALKULATOR ESTIMASI SOFA CUSTOM -->
+  <section id="kalkulator" class="container">
+    <div class="sec-head">
+      <h2>🧮 Kalkulator Estimasi Sofa Custom</h2>
+      <p>Atur model, panjang ruangan, dan bahan kain untuk melihat perkiraan biaya secara instan</p>
+    </div>
+
+    <div class="calc-box">
+      <div class="calc-grid">
+        <div class="field">
+          <label for="modelSofa">1. Pilih Model Sofa</label>
+          <select id="modelSofa" onchange="hitungEstimasi()">
+            <option value="1.0">Sofa Lurus (2 / 3 Seater)</option>
+            <option value="1.25">Sofa L Minimalis (Ada Sudut)</option>
+            <option value="1.5">Sofa Set U / Ruang Tamu Besar</option>
+            <option value="0.9">Sofa Bed Multi-Fungsi</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bahanSofa">2. Pilihan Bahan Kain</label>
+          <select id="bahanSofa" onchange="hitungEstimasi()">
+            <option value="1400000">Kain Linen / Woven (Standar Adem)</option>
+            <option value="1650000">Kulit Sintetis Oscar (Anti-Tumpah)</option>
+            <option value="1850000">Beludru / Suede Mewah (Lembut)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top: 8px;">
+        <label for="panjang">
+          3. Perkiraan Panjang Total Sofa:
+          <span class="range-val" id="panjangLabel">200 cm (2 Meter)</span>
+        </label>
+        <input type="range" id="panjang" min="150" max="400" step="10" value="200" oninput="hitungEstimasi()" />
+      </div>
+
+      <div class="field">
+        <label for="busaSofa">4. Kualitas Busa Dudukan</label>
+        <select id="busaSofa" onchange="hitungEstimasi()">
+          <option value="0">Busa Standar Nyaman (Ekonomis)</option>
+          <option value="450000" selected>Busa High-Density Super Empuk (Garansi Anti-Kempes)</option>
+        </select>
+      </div>
+
+      <div class="result-box">
+        <div class="result-label">Perkiraan Biaya Pembuatan (Data Dummy Sementara):</div>
+        <div class="result-price" id="hasilHarga">Rp 3.950.000 - Rp 4.350.000</div>
+        <div class="result-note">*Harga final menyesuaikan detail desain & lokasi pengiriman.</div>
+        <button class="btn-wa-card" style="max-width: 340px;" onclick="kirimKalkulatorWA()">
+          📲 Kirim Spek & Estimasi Ini ke WhatsApp
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Keunggulan -->
+  <section class="container">
+    <div class="sec-head">
+      <h2>Kenapa Pesan di Workshop Kami?</h2>
+    </div>
+    <div class="grid-2">
+      <div class="feat-card">
+        <h4>🪵 Rangka Kayu Solid Anti-Rayap</h4>
+        <p>Menggunakan kayu pilihan yang kokoh dan sudah diproses anti-rayap sehingga tidak mudah berderit.</p>
+      </div>
+      <div class="feat-card">
+        <h4>☁️ Busa High-Density Bergaransi</h4>
+        <p>Dudukan empuk kenyal, nyaman untuk kumpul keluarga berjam-jam, dan tidak cepat kempes.</p>
+      </div>
+      <div class="feat-card">
+        <h4>🎨 Bebas Pilih Ratusan Warna</h4>
+        <p>Tim kami bisa mengirimkan foto contoh katalog warna kain & kulit lewat WhatsApp atau bawa sampel ke rumah.</p>
+      </div>
+      <div class="feat-card">
+        <h4>🚚 Kirim Aman Armada Sendiri</h4>
+        <p>Diantar langsung oleh kurir toko dengan rapi sampai masuk ruang tamu Anda (bebas ongkir area tertentu).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimoni Dummy -->
+  <section class="container">
+    <div class="sec-head">
+      <h2>Kata Pelanggan Kami (Dummy)</h2>
+    </div>
+    <div class="grid-3">
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p>"Pesan Sofa L custom ukuran ruang tamu sempit, hasilnya pas banget dan busanya empuk pol!"</p>
+        <div class="testi-author">— Ibu Rina, Bekasi</div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p>"Sofa lama saya yang robek diservis & ganti kain Oscar, sekarang kelihatan kayak beli baru lagi."</p>
+        <div class="testi-author">— Pak Hendra, Jakarta Timur</div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p>"Admin WA ramah, dikasih lihat progres rangka sampai jadi, pengiriman aman sampai dalam rumah."</p>
+        <div class="testi-author">— Kak Sari, Depok</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lokasi & Sosmed -->
+  <section id="lokasi" class="container">
+    <div class="info-box">
+      <div>
+        <h3>📍 Workshop & Showroom</h3>
+        <p>Jl. Contoh Alamat Workshop No. 123, Kota Anda (Ganti dengan alamat asli keluarga).</p>
+        <p>⏰ Buka: Senin – Sabtu (08.00 – 17.00 WIB)</p>
+        <a href="https://maps.google.com" target="_blank" rel="noopener" style="color:#fbbf24; font-weight:700; text-decoration:underline;">
+          🗺️ Buka Titik Google Maps ↗
+        </a>
+      </div>
+      <div>
+        <h3>📱 Ikuti Media Sosial Kami</h3>
+        <p>Lihat video proses pembuatan sofa, tes keempukan busa, & pengiriman harian kami:</p>
+        <div class="soc-links">
+          <a href="#" class="soc-pill">🎵 TikTok</a>
+          <a href="#" class="soc-pill">📸 Instagram</a>
+          <a href="#" class="soc-pill">📘 Facebook</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 Berkah Sofa Workshop • Website Katalog dibuat oleh <strong>BHEY Web Studio</strong></p>
+  </footer>
+
+  <a href="#" onclick="bukaWADasar(event)" class="float-wa">💬 Tanya Sofa via WA</a>
+
+  <script>
+    // GANTI NOMOR INI DENGAN NOMOR WA BISNIS KELUARGA (Format 628...)
+    const WA_TOKO = "6285710094609";
+
+    function bukaWADasar(e) {
+      e.preventDefault();
+      const teks = "Halo, saya lihat katalog website sofa dan ingin konsultasi model/harga sofa.";
+      window.open(`https://wa.me/${WA_TOKO}?text=${encodeURIComponent(teks)}`, "_blank", "noopener");
+    }
+
+    function tanyaProduk(namaProduk) {
+      const teks = `Halo, saya tertarik dengan *${namaProduk}* di website.\nBoleh info pilihan warna kain & ongkir ke alamat saya?`;
+      window.open(`https://wa.me/${WA_TOKO}?text=${encodeURIComponent(teks)}`, "_blank", "noopener");
+    }
+
+    function filterProduk(kategori, tombolAktif) {
+      document.querySelectorAll(".f-btn").forEach(btn => btn.classList.remove("active"));
+      tombolAktif.classList.add("active");
+
+      document.querySelectorAll(".card[data-kat]").forEach(card => {
+        if (kategori === "semua" || card.dataset.kat === kategori) {
+          card.classList.remove("hidden");
+        } else {
+          card.classList.add("hidden");
+        }
+      });
+    }
+
+    function formatRupiah(angka) {
+      return "Rp " + Math.round(angka).toLocaleString("id-ID");
+    }
+
+    function hitungEstimasi() {
+      const modelFactor = parseFloat(document.getElementById("modelSofa").value);
+      const hargaPerMeter = parseInt(document.getElementById("bahanSofa").value, 10);
+      const panjangCm = parseInt(document.getElementById("panjang").value, 10);
+      const tambahanBusa = parseInt(document.getElementById("busaSofa").value, 10);
+
+      document.getElementById("panjangLabel").textContent = `${panjangCm} cm (${(panjangCm / 100).toFixed(1)} Meter)`;
+
+      const meter = panjangCm / 100;
+      const estimasiBawah = Math.round(((meter * hargaPerMeter * modelFactor) + tambahanBusa) / 50000) * 50000;
+      const estimasiAtas = estimasiBawah + 400000;
+
+      document.getElementById("hasilHarga").textContent =
+        `${formatRupiah(estimasiBawah)} - ${formatRupiah(estimasiAtas)}`;
+    }
+
+    function kirimKalkulatorWA() {
+      const modelEl = document.getElementById("modelSofa");
+      const bahanEl = document.getElementById("bahanSofa");
+      const busaEl = document.getElementById("busaSofa");
+
+      const modelTeks = modelEl.options[modelEl.selectedIndex].text;
+      const bahanTeks = bahanEl.options[bahanEl.selectedIndex].text;
+      const busaTeks = busaEl.options[busaEl.selectedIndex].text;
+      const panjangTeks = document.getElementById("panjangLabel").textContent;
+      const hargaTeks = document.getElementById("hasilHarga").textContent;
+
+      const pesan =
+`Halo, saya sudah hitung estimasi sofa custom di website:
+
+• *Model:* ${modelTeks}
+• *Panjang Total:* ${panjangTeks}
+• *Bahan:* ${bahanTeks}
+• *Kualitas Busa:* ${busaTeks}
+• *Perkiraan Harga di Web:* ${hargaTeks}
+
+Apakah bisa dibuatkan ukuran ini? Mohon info detail & ongkirnya ya. Terima kasih!`;
+
+      window.open(`https://wa.me/${WA_TOKO}?text=${encodeURIComponent(pesan)}`, "_blank", "noopener");
+    }
+
+    // Jalankan hitungan awal saat halaman dimuat
+    hitungEstimasi();
+  </script>
+</body>
+</html>
