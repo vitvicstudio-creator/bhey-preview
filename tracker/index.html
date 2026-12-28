@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BHEY Target Tracker (Cloud Sync)</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --card2: #192238;
+      --border: #26324f;
+      --gold: #f59e0b;
+      --gold-l: #fbbf24;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --purple: #a855f7;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+      line-height: 1.45;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(11, 15, 25, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .brand { font-weight: 900; font-size: 15.5px; }
+    .brand span { color: var(--gold-l); }
+    .top-acts { display: flex; gap: 6px; }
+
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+
+    /* Lock Screen */
+    .lock-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-card {
+      width: 100%; max-width: 360px; background: var(--card); border: 1.5px solid var(--gold);
+      border-radius: 18px; padding: 22px; text-align: center;
+    }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .card-title { font-size: 14.5px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 12px; }
+    .st-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+      padding: 8px 4px; text-align: center; cursor: pointer;
+    }
+    .st-box.active { border-color: var(--gold); background: var(--card2); }
+    .st-box small { display: block; font-size: 9.5px; color: var(--muted); font-weight: 700; }
+    .st-box strong { display: block; font-size: 16px; margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field { margin-bottom: 9px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 9px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 13px; font-family: inherit;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--gold); }
+
+    .btn {
+      border: none; border-radius: 9px; padding: 9px 12px; font-size: 12px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-gold { background: var(--gold); color: #0b0f19; }
+    .btn-cyan { background: var(--cyan); color: #06131f; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
+    .btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 7px; }
+    .w-full { width: 100%; }
+
+    .tabs-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .tab-btn {
+      padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--gold); color: #0b0f19; border-color: var(--gold); }
+
+    .lead-card {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 13px;
+      padding: 12px; margin-bottom: 9px;
+    }
+    .lead-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
+    .lead-name { font-size: 14.5px; font-weight: 800; }
+    .lead-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; line-height: 1.45; }
+    .lead-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+    .b-target { background: rgba(245, 158, 11, 0.18); color: var(--gold-l); }
+    .b-calon { background: rgba(56, 189, 248, 0.18); color: var(--cyan); }
+    .b-klien { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .b-lain { background: rgba(148, 163, 184, 0.18); color: var(--muted); }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(18px);
+      background: #1e293b; border: 1px solid var(--gold); color: #fff;
+      padding: 9px 15px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: 0.2s; z-index: 90; text-align: center; max-width: 90%;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR LOGIN PIN -->
+  <div class="lock-wrap" id="loginView">
+    <div class="lock-card">
+      <div style="font-size:36px; margin-bottom:6px;">🎯🔐</div>
+      <h2 style="color:var(--gold-l); font-size:18px; margin-bottom:4px;">BHEY Target Tracker</h2>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Sinkron otomatis Laptop &amp; HP via Cloudflare</p>
+      <div class="field">
+        <input type="password" id="pinInput" placeholder="Masukkan PIN Tracker" onkeydown="if(event.key==='Enter') loginTracker()" />
+      </div>
+      <label style="display:flex; align-items:center; justify-content:center; gap:6px; font-size:11.5px; color:var(--muted); margin-bottom:12px; cursor:pointer;">
+        <input type="checkbox" id="rememberPin" checked /> Ingat PIN di perangkat ini
+      </label>
+      <button class="btn btn-gold w-full" id="loginBtn" onclick="loginTracker()">🔓 Buka Database Target</button>
+      <p id="loginErr" style="color:#fca5a5; font-size:11.5px; margin-top:8px; min-height:16px;"></p>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="appView" style="display:none;">
+    <header class="topbar">
+      <div class="brand">🎯 <span>BHEY</span> Tracker</div>
+      <div class="top-acts">
+        <button class="btn btn-cyan btn-sm" id="syncBtn" onclick="syncFromCloud()">🔄 Sync</button>
+        <button class="btn btn-outline btn-sm" onclick="logoutTracker()">🔒 Kunci</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Ringkasan Jumlah -->
+      <div class="stats-4">
+        <div class="st-box" onclick="pilihTab('target')">
+          <small>🎯 TARGET</small><strong id="cTarget" style="color:var(--gold-l);">0</strong>
+        </div>
+        <div class="st-box" onclick="pilihTab('calon')">
+          <small>💬 CALON</small><strong id="cCalon" style="color:var(--cyan);">0</strong>
+        </div>
+        <div class="st-box" onclick="pilihTab('klien')">
+          <small>✅ KLIEN</small><strong id="cKlien" style="color:var(--green);">0</strong>
+        </div>
+        <div class="st-box" onclick="pilihTab('lain')">
+          <small>⏭️ LAINNYA</small><strong id="cLain" style="color:var(--muted);">0</strong>
+        </div>
+      </div>
+
+      <!-- Form Tambah Target dari Google Maps -->
+      <details class="card" open>
+        <summary class="card-title" style="cursor:pointer; margin-bottom:8px;">
+          <span>➕ Tambah Target Baru (Dari Google Maps)</span>
+          <span style="font-size:11px; color:var(--gold-l);">▾</span>
+        </summary>
+        <div class="grid-2">
+          <div class="field">
+            <label for="fNama">Nama Toko / Usaha *</label>
+            <input type="text" id="fNama" placeholder="Contoh: Raja Cukur" />
+          </div>
+          <div class="field">
+            <label for="fKota">Kota / Daerah *</label>
+            <input type="text" id="fKota" placeholder="Contoh: Tangerang" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="fWa">No WA (Bisa Paste 08... / +62...) *</label>
+            <input type="tel" id="fWa" placeholder="0812-3456-7890" />
+          </div>
+          <div class="field">
+            <label for="fJenis">Jenis Usaha</label>
+            <select id="fJenis">
+              <option value="barber">💈 Barbershop</option>
+              <option value="laundry">🧺 Laundry / Sepatu</option>
+              <option value="kuliner">☕ Kafe / Kuliner</option>
+              <option value="umkm">🏪 UMKM Umum</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fCat">Catatan (Opsional)</label>
+          <input type="text" id="fCat" placeholder="Misal: Rating 4.8 di Maps, belum ada website" />
+        </div>
+        <button class="btn btn-gold w-full" id="addBtn" onclick="tambahTarget()">☁️ Simpan &amp; Sinkron Laptop-HP</button>
+      </details>
+
+      <!-- Filter Tab & Pencarian -->
+      <div class="tabs-bar">
+        <button class="tab-btn active" data-t="target" onclick="pilihTab('target')">🎯 Target</button>
+        <button class="tab-btn" data-t="calon" onclick="pilihTab('calon')">💬 Calon</button>
+        <button class="tab-btn" data-t="klien" onclick="pilihTab('klien')">✅ Klien</button>
+        <button class="tab-btn" data-t="lain" onclick="pilihTab('lain')">⏭️ Lainnya</button>
+      </div>
+
+      <div class="field">
+        <input type="text" id="searchBox" placeholder="🔍 Cari nama toko, kota, atau catatan..." oninput="renderList()" />
+      </div>
+
+      <div id="leadList"></div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const WORKER_TRACKER_API = "https://sayno-bhey-bot.vitvicstudio.workers.dev/api/tracker";
+    const BARBER_DEMO_BASE = "https://vitvicstudio-creator.github.io/bhey-preview/barber/";
+    const STUDIO_URL = "https://bheystudio.pages.dev";
+    const PIN_STORE_KEY = "bhey_tracker_saved_pin";
+
+    let activePin = "";
+    let leads = [];
+    let currentTab = "target"; // "target" | "calon" | "klien" | "lain"
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    }
+
+    function cleanWaNumber(raw) {
+      let digits = String(raw || "").replace(/[^0-9]/g, "");
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      return digits;
+    }
+
+    async function callTrackerApi(payload) {
+      const res = await fetch(WORKER_TRACKER_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error || ("HTTP_" + res.status));
+      }
+      return json;
+    }
+
+    async function loginTracker(autoPin = null) {
+      const pinVal = autoPin !== null ? autoPin : document.getElementById("pinInput").value.trim();
+      const errEl = document.getElementById("loginErr");
+      const btn = document.getElementById("loginBtn");
+      if (!pinVal) { errEl.textContent = "Masukkan PIN dulu!"; return; }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Menghubungkan ke Cloud...";
+      errEl.textContent = "";
+
+      try {
+        const res = await callTrackerApi({ pin: pinVal, action: "load" });
+        activePin = pinVal;
+        leads = res.leads || [];
+        if (document.getElementById("rememberPin").checked) {
+          localStorage.setItem(PIN_STORE_KEY, pinVal);
+        } else {
+          localStorage.removeItem(PIN_STORE_KEY);
+        }
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("appView").style.display = "block";
+        renderList();
+        showToast(`☁️ Sinkron berhasil! (${leads.length} data)`);
+      } catch (err) {
+        localStorage.removeItem(PIN_STORE_KEY);
+        errEl.textContent = err.message === "PIN salah!" ? "PIN salah! Coba lagi." : `Gagal terhubung (${err.message})`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔓 Buka Database Target";
+      }
+    }
+
+    function logoutTracker() {
+      activePin = "";
+      localStorage.removeItem(PIN_STORE_KEY);
+      document.getElementById("pinInput").value = "";
+      document.getElementById("appView").style.display = "none";
+      document.getElementById("loginView").style.display = "flex";
+    }
+
+    async function syncFromCloud() {
+      const btn = document.getElementById("syncBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳...";
+      try {
+        const res = await callTrackerApi({ pin: activePin, action: "load" });
+        leads = res.leads || [];
+        renderList();
+        showToast("🔄 Data terbaru dari Cloud dimuat!");
+      } catch (err) {
+        showToast("❌ Gagal sync: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔄 Sync";
+      }
+    }
+
+    async function saveToCloud(successMsg) {
+      try {
+        await callTrackerApi({ pin: activePin, action: "save", leads });
+        renderList();
+        if (successMsg) showToast(successMsg);
+      } catch (err) {
+        showToast("❌ Gagal simpan ke Cloud: " + err.message);
+      }
+    }
+
+    async function tambahTarget() {
+      const nama = document.getElementById("fNama").value.trim();
+      const kota = document.getElementById("fKota").value.trim() || "Indonesia";
+      const wa = cleanWaNumber(document.getElementById("fWa").value);
+      const jenis = document.getElementById("fJenis").value;
+      const cat = document.getElementById("fCat").value.trim();
+
+      if (!nama || !wa) {
+        return showToast("⚠️ Nama Toko dan Nomor WA wajib diisi!");
+      }
+
+      const btn = document.getElementById("addBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Menyimpan...";
+
+      leads.unshift({
+        id: "L-" + Date.now(),
+        nama,
+        kota,
+        wa,
+        jenis,
+        cat,
+        status: "target",
+        stepNote: "Belum di-chat",
+        tgl: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short" })
+      });
+
+      await saveToCloud(`✅ ${nama} disimpan & tersinkron!`);
+      document.getElementById("fNama").value = "";
+      document.getElementById("fWa").value = "";
+      document.getElementById("fCat").value = "";
+      btn.disabled = false;
+      btn.textContent = "☁️ Simpan & Sinkron Laptop-HP";
+    }
+
+    function pilihTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.t === tab));
+      renderList();
+    }
+
+    function getDemoUrl(lead) {
+      if (lead.jenis === "barber") {
+        return `${BARBER_DEMO_BASE}?toko=${encodeURIComponent(lead.nama)}&kota=${encodeURIComponent(lead.kota)}`;
+      }
+      return STUDIO_URL;
+    }
+
+    function kirimPesan1(id) {
+      const item = leads.find(x => x.id === id);
+      if (!item) return;
+      const pesan =
+`Permisi Kak, perkenalkan saya dari BHEY Web Studio.
+Tadi saya lihat profil *${item.nama}* di Google Maps belum terpasang link website daftar harga & booking-nya.
+Kebetulan saya sudah buatkan contoh tampilan website khusus untuk *${item.nama}*. Boleh saya kirimkan link contohnya biar Kakak lihat dulu? 🙏`;
+
+      window.open(`https://wa.me/${item.wa}?text=${encodeURIComponent(pesan)}`, "_blank", "noopener");
+      if (item.status === "target") {
+        item.status = "calon";
+        item.stepNote = "Sudah kirim Pesan #1 (Izin)";
+        saveToCloud("💬 Pindah ke Tab Calon Klien!");
+      }
+    }
+
+    function kirimPesan2(id) {
+      const item = leads.find(x => x.id === id);
+      if (!item) return;
+      const demoUrl = getDemoUrl(item);
+      const pesan =
+`Terima kasih Kak! Ini contoh tampilan website khusus *${item.nama}*:
+👉 ${demoUrl}
+
+Semua tulisan, daftar harga, foto, dan nomor WA booking bisa langsung disesuaikan 100% dengan *${item.nama}*—dan hemat tanpa biaya server bulanan!
+Jika tertarik pakai untuk promo & taruh di Google Maps/Bio IG, harganya lagi promo Rp 350rb–450rb saja. Kabari ya Kak! ✨`;
+
+      window.open(`https://wa.me/${item.wa}?text=${encodeURIComponent(pesan)}`, "_blank", "noopener");
+      item.status = "calon";
+      item.stepNote = "Sudah kirim Link Demo #2";
+      saveToCloud("🔗 Link Demo terkirim & dicatat!");
+    }
+
+    function ubahStatus(id, newStatus) {
+      const item = leads.find(x => x.id === id);
+      if (!item) return;
+      item.status = newStatus;
+      if (newStatus === "klien") item.stepNote = "Deal / Jadi Klien! 🎉";
+      if (newStatus === "lain") item.stepNote = "Skip / Lainnya";
+      saveToCloud(`✅ Status ${item.nama} diperbarui!`);
+    }
+
+    function editCatatan(id) {
+      const item = leads.find(x => x.id === id);
+      if (!item) return;
+      const baru = prompt(`Catatan untuk ${item.nama}:`, item.cat || "");
+      if (baru === null) return;
+      item.cat = baru.trim();
+      saveToCloud("📝 Catatan diperbarui!");
+    }
+
+    function hapusLead(id) {
+      const item = leads.find(x => x.id === id);
+      if (!item) return;
+      if (!confirm(`Hapus ${item.nama} dari daftar?`)) return;
+      leads = leads.filter(x => x.id !== id);
+      saveToCloud("🗑️ Data dihapus.");
+    }
+
+    function renderList() {
+      const counts = { target: 0, calon: 0, klien: 0, lain: 0 };
+      leads.forEach(l => { if (counts[l.status] !== undefined) counts[l.status]++; else counts.lain++; });
+
+      document.getElementById("cTarget").textContent = counts.target;
+      document.getElementById("cCalon").textContent = counts.calon;
+      document.getElementById("cKlien").textContent = counts.klien;
+      document.getElementById("cLain").textContent = counts.lain;
+
+      const q = (document.getElementById("searchBox").value || "").toLowerCase().trim();
+      const filtered = leads.filter(l => {
+        if (l.status !== currentTab) return false;
+        if (!q) return true;
+        return (l.nama + " " + l.kota + " " + (l.cat || "")).toLowerCase().includes(q);
+      });
+
+      const el = document.getElementById("leadList");
+      if (!filtered.length) {
+        el.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:12.5px;">Belum ada data di tab ini.</div>`;
+        return;
+      }
+
+      const jenisIcon = { barber: "💈", laundry: "🧺", kuliner: "☕", umkm: "🏪" };
+      const badgeMap = {
+        target: ["b-target", "🎯 Target"],
+        calon: ["b-calon", "💬 Calon Klien"],
+        klien: ["b-klien", "✅ Klien Deal"],
+        lain: ["b-lain", "⏭️ Lainnya"]
+      };
+
+      el.innerHTML = filtered.map(l => {
+        const [bCls, bTxt] = badgeMap[l.status] || badgeMap.lain;
+        const demoUrl = getDemoUrl(l);
+        return `
+          <div class="lead-card">
+            <div class="lead-head">
+              <div>
+                <div class="lead-name">${jenisIcon[l.jenis] || "🏪"} ${esc(l.nama)}</div>
+                <div style="font-size:11px; color:var(--cyan);">📍 ${esc(l.kota)} • 📱 ${esc(l.wa)} • 📅 ${esc(l.tgl || "")}</div>
+              </div>
+              <span class="badge ${bCls}">${bTxt}</span>
+            </div>
+            <div class="lead-meta">
+              Status: <b>${esc(l.stepNote || "-")}</b>
+              ${l.cat ? `<br>📝 ${esc(l.cat)}` : ""}
+            </div>
+            <div class="lead-acts">
+              <button class="btn btn-green btn-sm" onclick="kirimPesan1('${l.id}')">📩 Pesan #1</button>
+              <button class="btn btn-gold btn-sm" onclick="kirimPesan2('${l.id}')">🔗 Demo #2</button>
+              <a class="btn btn-outline btn-sm" href="${demoUrl}" target="_blank" rel="noopener">👁️ Intip</a>
+              <select style="background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:4px 6px; font-size:11px; font-weight:700;" onchange="ubahStatus('${l.id}', this.value)">
+                <option value="target" ${l.status === "target" ? "selected" : ""}>🎯 Target</option>
+                <option value="calon" ${l.status === "calon" ? "selected" : ""}>💬 Calon Klien</option>
+                <option value="klien" ${l.status === "klien" ? "selected" : ""}>✅ Klien</option>
+                <option value="lain" ${l.status === "lain" ? "selected" : ""}>⏭️ Lainnya</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="editCatatan('${l.id}')">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="hapusLead('${l.id}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Auto-login jika PIN disimpan di perangkat ini
+    const savedPin = localStorage.getItem(PIN_STORE_KEY);
+    if (savedPin) {
+      loginTracker(savedPin);
+    }
+  </script>
+</body>
+</html>
