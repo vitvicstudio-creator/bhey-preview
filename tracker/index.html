@@ -263,6 +263,7 @@
   <script>
     const WORKER_TRACKER_API = "https://sayno-bhey-bot.vitvicstudio.workers.dev/api/tracker";
     const BARBER_DEMO_BASE = "https://vitvicstudio-creator.github.io/bhey-preview/barber/";
+    const KULINER_DEMO_BASE = "https://vitvicstudio-creator.github.io/bhey-preview/kuliner/";
     const STUDIO_URL = "https://bheystudio.pages.dev";
     const PIN_STORE_KEY = "bhey_tracker_saved_pin";
 
@@ -425,6 +426,16 @@
       saveToCloud(item.pinned ? `📌 ${item.nama} disematkan ke atas!` : `Sematan ${item.nama} dilepas.`);
     }
 
+    function getDemoUrl(lead) {
+      if (lead.jenis === "barber") {
+        return `${BARBER_DEMO_BASE}?toko=${encodeURIComponent(lead.nama)}&kota=${encodeURIComponent(lead.kota)}`;
+      }
+      if (lead.jenis === "kuliner") {
+        return `${KULINER_DEMO_BASE}?toko=${encodeURIComponent(lead.nama)}&kota=${encodeURIComponent(lead.kota)}`;
+      }
+      return STUDIO_URL;
+    }
+    
     function getDemoUrl(lead) {
       if (lead.jenis === "barber") {
         return `${BARBER_DEMO_BASE}?toko=${encodeURIComponent(lead.nama)}&kota=${encodeURIComponent(lead.kota)}`;
