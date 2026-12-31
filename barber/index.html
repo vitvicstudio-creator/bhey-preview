@@ -356,7 +356,7 @@
   </main>
 
   <footer>
-    <p>© 2026 <strong id="footShopName">Sultan Barbershop</strong> • Website Siap Pakai oleh <a href="https://bheystudio.pages.dev" target="_blank" rel="noopener" style="color:var(--gold-l); font-weight:700;">BHEY Web Studio</a></p>
+    <p>© <span id="footYear">2027</span> <strong id="footShopName">Sultan Barbershop</strong> • Website Eksklusif oleh <a href="https://bheystudio.pages.dev" target="_blank" rel="noopener" style="color:var(--gold-l); font-weight:700;">BHEY Web Studio</a></p>
   </footer>
 
   <a href="#booking" class="float-wa">📅 Booking WA</a>
@@ -400,6 +400,14 @@
     const KOTA_TOKO = paramKota || "Tangerang";
     const WA_TOKO = paramWa || DEFAULT_WA;
 
+    // Set tanggal & tahun hari ini
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    document.getElementById("bTanggal").value = `${yyyy}-${mm}-${dd}`;
+    document.getElementById("footYear").textContent = yyyy;
+
     // Terapkan Nama Toko & Kota Otomatis (Aman pakai textContent!)
     document.title = `${NAMA_TOKO} — Booking & Daftar Harga`;
     document.getElementById("brandNameNav").textContent = NAMA_TOKO;
@@ -410,13 +418,6 @@
     document.getElementById("locCityName").textContent = KOTA_TOKO;
     document.getElementById("footShopName").textContent = NAMA_TOKO;
     document.getElementById("mapsLink").href = `https://maps.google.com/?q=${encodeURIComponent(NAMA_TOKO + " " + KOTA_TOKO)}`;
-
-    // Set tanggal hari ini
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, "0");
-    const dd = String(today.getDate()).padStart(2, "0");
-    document.getElementById("bTanggal").value = `${yyyy}-${mm}-${dd}`;
 
     function pilihLayanan(val) {
       document.getElementById("bLayanan").value = val;
@@ -481,7 +482,7 @@ Apakah slot jam tersebut masih kosong? Terima kasih! 🙏💈`;
       document.getElementById("oMsg1").textContent =
 `Permisi Kak, perkenalkan saya dari BHEY Web Studio.
 Tadi saya lihat profil *${toko}* di Google Maps belum terpasang link website daftar harga & booking jadwalnya.
-Kebetulan saya sudah buatkan contoh tampilan website siap pakai khusus untuk *${toko}*. Boleh saya kirimkan link contohnya biar Kakak lihat dulu? 🙏`;
+Kebetulan saya sudah buatkan contoh tampilan website khusus untuk *${toko}*. Boleh saya kirimkan link contohnya biar Kakak lihat dulu? 🙏`;
 
       document.getElementById("oMsg2").textContent =
 `Terima kasih Kak! Ini contoh tampilan website khusus *${toko}*:
