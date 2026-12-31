@@ -77,6 +77,14 @@
     }
     .field input:focus, .field select:focus { outline: none; border-color: var(--gold); }
 
+    .search-row { display: flex; gap: 7px; align-items: stretch; margin-bottom: 9px; }
+    .search-row input {
+      flex: 1; padding: 9px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 13px; font-family: inherit;
+    }
+    .search-row input:focus { outline: none; border-color: var(--gold); }
+
     .btn {
       border: none; border-radius: 9px; padding: 9px 12px; font-size: 12px; font-weight: 800;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
@@ -92,6 +100,15 @@
     .btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 7px; }
     .w-full { width: 100%; }
 
+    .pin-filter-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 9px; padding: 0 11px; font-size: 11.5px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .pin-filter-btn.active {
+      background: rgba(245, 158, 11, 0.18); border-color: var(--gold); color: var(--gold-l);
+    }
+
     .tabs-bar {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;
     }
@@ -105,10 +122,25 @@
       background: var(--card2); border: 1px solid var(--border); border-radius: 13px;
       padding: 12px; margin-bottom: 9px;
     }
+    .lead-card.pinned {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.10), var(--card2));
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
     .lead-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
+    .lead-head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .lead-name { font-size: 14.5px; font-weight: 800; }
     .lead-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; line-height: 1.45; }
     .lead-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .pin-btn {
+      background: rgba(148, 163, 184, 0.1); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 8px; padding: 3px 7px; font-size: 12px; line-height: 1.2; cursor: pointer;
+    }
+    .pin-btn:active { transform: scale(0.92); }
+    .pin-btn.active {
+      background: rgba(245, 158, 11, 0.22); border-color: var(--gold); color: var(--gold-l);
+    }
 
     .badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
     .b-target { background: rgba(245, 158, 11, 0.18); color: var(--gold-l); }
@@ -157,16 +189,16 @@
     <main class="container">
       <!-- Ringkasan Jumlah -->
       <div class="stats-4">
-        <div class="st-box" onclick="pilihTab('target')">
+        <div class="st-box active" data-t="target" onclick="pilihTab('target')">
           <small>🎯 TARGET</small><strong id="cTarget" style="color:var(--gold-l);">0</strong>
         </div>
-        <div class="st-box" onclick="pilihTab('calon')">
+        <div class="st-box" data-t="calon" onclick="pilihTab('calon')">
           <small>💬 CALON</small><strong id="cCalon" style="color:var(--cyan);">0</strong>
         </div>
-        <div class="st-box" onclick="pilihTab('klien')">
+        <div class="st-box" data-t="klien" onclick="pilihTab('klien')">
           <small>✅ KLIEN</small><strong id="cKlien" style="color:var(--green);">0</strong>
         </div>
-        <div class="st-box" onclick="pilihTab('lain')">
+        <div class="st-box" data-t="lain" onclick="pilihTab('lain')">
           <small>⏭️ LAINNYA</small><strong id="cLain" style="color:var(--muted);">0</strong>
         </div>
       </div>
@@ -217,8 +249,9 @@
         <button class="tab-btn" data-t="lain" onclick="pilihTab('lain')">⏭️ Lainnya</button>
       </div>
 
-      <div class="field">
+      <div class="search-row">
         <input type="text" id="searchBox" placeholder="🔍 Cari nama toko, kota, atau catatan..." oninput="renderList()" />
+        <button class="pin-filter-btn" id="pinFilterBtn" onclick="togglePinFilter()" title="Tampilkan hanya yang disematkan">⭐ Pin (0)</button>
       </div>
 
       <div id="leadList"></div>
@@ -236,6 +269,7 @@
     let activePin = "";
     let leads = [];
     let currentTab = "target"; // "target" | "calon" | "klien" | "lain"
+    let onlyPinned = false;
     let toastTimer = null;
 
     function showToast(msg) {
@@ -359,6 +393,7 @@
         jenis,
         cat,
         status: "target",
+        pinned: false,
         stepNote: "Belum di-chat",
         tgl: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short" })
       });
@@ -374,7 +409,20 @@
     function pilihTab(tab) {
       currentTab = tab;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.t === tab));
+      document.querySelectorAll(".st-box").forEach(b => b.classList.toggle("active", b.dataset.t === tab));
       renderList();
+    }
+
+    function togglePinFilter() {
+      onlyPinned = !onlyPinned;
+      renderList();
+    }
+
+    function togglePin(id) {
+      const item = leads.find(x => x.id === id);
+      if (!item) return;
+      item.pinned = !item.pinned;
+      saveToCloud(item.pinned ? `📌 ${item.nama} disematkan ke atas!` : `Sematan ${item.nama} dilepas.`);
     }
 
     function getDemoUrl(lead) {
@@ -445,23 +493,37 @@ Jika tertarik pakai untuk promo & taruh di Google Maps/Bio IG, harganya lagi pro
 
     function renderList() {
       const counts = { target: 0, calon: 0, klien: 0, lain: 0 };
-      leads.forEach(l => { if (counts[l.status] !== undefined) counts[l.status]++; else counts.lain++; });
+      let pinnedInTab = 0;
+      leads.forEach(l => {
+        if (counts[l.status] !== undefined) counts[l.status]++; else counts.lain++;
+        if (l.status === currentTab && l.pinned) pinnedInTab++;
+      });
 
       document.getElementById("cTarget").textContent = counts.target;
       document.getElementById("cCalon").textContent = counts.calon;
       document.getElementById("cKlien").textContent = counts.klien;
       document.getElementById("cLain").textContent = counts.lain;
 
+      const pinBtn = document.getElementById("pinFilterBtn");
+      pinBtn.textContent = `⭐ Pin (${pinnedInTab})`;
+      pinBtn.classList.toggle("active", onlyPinned);
+
       const q = (document.getElementById("searchBox").value || "").toLowerCase().trim();
-      const filtered = leads.filter(l => {
-        if (l.status !== currentTab) return false;
-        if (!q) return true;
-        return (l.nama + " " + l.kota + " " + (l.cat || "")).toLowerCase().includes(q);
-      });
+      const filtered = leads
+        .filter(l => {
+          if (l.status !== currentTab) return false;
+          if (onlyPinned && !l.pinned) return false;
+          if (!q) return true;
+          return (l.nama + " " + l.kota + " " + (l.cat || "")).toLowerCase().includes(q);
+        })
+        .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
 
       const el = document.getElementById("leadList");
       if (!filtered.length) {
-        el.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:12.5px;">Belum ada data di tab ini.</div>`;
+        const emptyMsg = onlyPinned
+          ? "Belum ada data yang disematkan (⭐) di tab ini."
+          : "Belum ada data di tab ini.";
+        el.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:12.5px;">${emptyMsg}</div>`;
         return;
       }
 
@@ -477,30 +539,33 @@ Jika tertarik pakai untuk promo & taruh di Google Maps/Bio IG, harganya lagi pro
         const [bCls, bTxt] = badgeMap[l.status] || badgeMap.lain;
         const demoUrl = getDemoUrl(l);
         return `
-          <div class="lead-card">
+          <div class="lead-card ${l.pinned ? "pinned" : ""}">
             <div class="lead-head">
               <div>
-                <div class="lead-name">${jenisIcon[l.jenis] || "🏪"} ${esc(l.nama)}</div>
+                <div class="lead-name">${l.pinned ? "📌 " : ""}${jenisIcon[l.jenis] || "🏪"} ${esc(l.nama)}</div>
                 <div style="font-size:11px; color:var(--cyan);">📍 ${esc(l.kota)} • 📱 ${esc(l.wa)} • 📅 ${esc(l.tgl || "")}</div>
               </div>
-              <span class="badge ${bCls}">${bTxt}</span>
+              <div class="lead-head-right">
+                <button class="pin-btn ${l.pinned ? "active" : ""}" onclick="togglePin('${esc(l.id)}')" title="${l.pinned ? "Lepas sematan" : "Sematkan ke atas"}">${l.pinned ? "⭐" : "☆"}</button>
+                <span class="badge ${bCls}">${bTxt}</span>
+              </div>
             </div>
             <div class="lead-meta">
               Status: <b>${esc(l.stepNote || "-")}</b>
               ${l.cat ? `<br>📝 ${esc(l.cat)}` : ""}
             </div>
             <div class="lead-acts">
-              <button class="btn btn-green btn-sm" onclick="kirimPesan1('${l.id}')">📩 Pesan #1</button>
-              <button class="btn btn-gold btn-sm" onclick="kirimPesan2('${l.id}')">🔗 Demo #2</button>
+              <button class="btn btn-green btn-sm" onclick="kirimPesan1('${esc(l.id)}')">📩 Pesan #1</button>
+              <button class="btn btn-gold btn-sm" onclick="kirimPesan2('${esc(l.id)}')">🔗 Demo #2</button>
               <a class="btn btn-outline btn-sm" href="${demoUrl}" target="_blank" rel="noopener">👁️ Intip</a>
-              <select style="background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:4px 6px; font-size:11px; font-weight:700;" onchange="ubahStatus('${l.id}', this.value)">
+              <select style="background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:4px 6px; font-size:11px; font-weight:700;" onchange="ubahStatus('${esc(l.id)}', this.value)">
                 <option value="target" ${l.status === "target" ? "selected" : ""}>🎯 Target</option>
                 <option value="calon" ${l.status === "calon" ? "selected" : ""}>💬 Calon Klien</option>
                 <option value="klien" ${l.status === "klien" ? "selected" : ""}>✅ Klien</option>
                 <option value="lain" ${l.status === "lain" ? "selected" : ""}>⏭️ Lainnya</option>
               </select>
-              <button class="btn btn-outline btn-sm" onclick="editCatatan('${l.id}')">✏️</button>
-              <button class="btn btn-danger btn-sm" onclick="hapusLead('${l.id}')">🗑️</button>
+              <button class="btn btn-outline btn-sm" onclick="editCatatan('${esc(l.id)}')">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="hapusLead('${esc(l.id)}')">🗑️</button>
             </div>
           </div>
         `;
