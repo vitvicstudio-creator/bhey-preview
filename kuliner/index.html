@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kedai Kuliner — Buku Menu Digital &amp; Pesan Online</title>
+  <meta name="description" content="Lihat daftar menu lengkap, cek harga terbaru, dan pesan langsung lewat WhatsApp tanpa antre." />
+  <style>
+    :root {
+      --bg: #110c09;
+      --card: #1b1410;
+      --card2: #241b15;
+      --border: #3a2b20;
+      --gold: #f59e0b;
+      --gold-l: #fbbf24;
+      --cream: #fef3c7;
+      --text: #fafaf9;
+      --muted: #a8a29e;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 92px;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 920px; margin: 0 auto; padding: 0 15px; }
+
+    /* Garis Aksen Hangat */
+    .top-stripe {
+      height: 4px;
+      background: linear-gradient(90deg, #b45309, #fbbf24, #f59e0b, #b45309);
+    }
+
+    /* Navbar */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(17, 12, 9, 0.93);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; gap: 10px; }
+    .brand {
+      font-weight: 900; font-size: 16px; display: flex; align-items: center; gap: 7px;
+      cursor: pointer; user-select: none;
+    }
+    .brand span { color: var(--gold-l); }
+    .nav-links { display: flex; gap: 14px; align-items: center; font-size: 12.5px; font-weight: 700; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--gold-l); }
+    .btn-nav {
+      background: var(--gold); color: #110c09 !important; padding: 7px 12px;
+      border-radius: 8px; font-weight: 800; white-space: nowrap;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 38px 0 28px; text-align: center;
+      background: radial-gradient(circle at top, rgba(245, 158, 11, 0.18), transparent 62%);
+    }
+    .loc-badge {
+      display: inline-block; background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4); color: var(--gold-l);
+      font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      font-size: clamp(1.65rem, 4.5vw, 2.45rem); font-weight: 900; line-height: 1.2;
+      margin-bottom: 10px;
+    }
+    .hero h1 span { color: var(--gold-l); }
+    .hero p { color: var(--muted); max-width: 560px; margin: 0 auto 20px; font-size: 13.5px; }
+    .hero-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: 11px 18px; border-radius: 10px; font-weight: 800; font-size: 13.5px;
+      border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: var(--gold); color: #110c09; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+    section { padding: 26px 0; }
+    .sec-head { text-align: center; margin-bottom: 18px; }
+    .sec-head h2 { font-size: 1.35rem; font-weight: 900; margin-bottom: 4px; }
+    .sec-head p { color: var(--muted); font-size: 12.5px; }
+
+    /* Filter Kategori Menu */
+    .cat-bar {
+      display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .cat-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .cat-btn.active { background: var(--gold); color: #110c09; border-color: var(--gold); }
+
+    /* Kartu Menu */
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 11px; }
+    .menu-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; display: flex; gap: 12px; align-items: center; justify-content: space-between;
+      transition: border-color 0.2s;
+    }
+    .menu-card.in-cart { border-color: var(--gold); background: var(--card2); }
+    .menu-ico {
+      width: 52px; height: 52px; flex: none; border-radius: 12px;
+      background: rgba(245, 158, 11, 0.13); border: 1px solid rgba(245, 158, 11, 0.3);
+      display: grid; place-items: center; font-size: 25px;
+    }
+    .menu-body { flex: 1; min-width: 0; }
+    .menu-tag {
+      display: inline-block; font-size: 9.5px; font-weight: 800; padding: 2px 7px;
+      border-radius: 999px; background: rgba(245, 158, 11, 0.18); color: var(--gold-l);
+      margin-bottom: 3px;
+    }
+    .menu-body h3 { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+    .menu-body p { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+    .menu-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .menu-price { font-size: 14px; font-weight: 900; color: var(--gold-l); }
+
+    .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-weight: 900; font-size: 14px; cursor: pointer;
+    }
+    .qty-btn.plus { background: var(--gold); color: #110c09; border-color: var(--gold); }
+    .qty-num { min-width: 18px; text-align: center; font-size: 13px; font-weight: 800; }
+    .add-btn {
+      background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--gold-l); padding: 5px 11px; border-radius: 8px; font-size: 11.5px;
+      font-weight: 800; cursor: pointer;
+    }
+    .add-btn:hover { background: var(--gold); color: #110c09; }
+
+    /* Box Checkout / Keranjang */
+    .order-box {
+      max-width: 600px; margin: 0 auto; background: var(--card);
+      border: 1.5px solid var(--gold); border-radius: 18px; padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    }
+    .cart-summary {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 14px;
+    }
+    .cart-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12.5px; padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,0.08);
+    }
+    .cart-row:last-child { border-bottom: none; }
+    .cart-total {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+      font-size: 15px; font-weight: 900; color: var(--gold-l);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; color: #e7e5e4; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 10px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 13.5px; font-family: inherit;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--gold); }
+    .btn-wa {
+      width: 100%; padding: 13px; border: none; border-radius: 11px;
+      background: var(--green); color: #052e16; font-weight: 900; font-size: 14.5px; cursor: pointer;
+    }
+
+    /* Info Lokasi */
+    .loc-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px;
+    }
+    .loc-card h3 { color: var(--gold-l); font-size: 15px; margin-bottom: 6px; }
+    .loc-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+    .loc-card a { color: var(--gold-l); font-weight: 700; font-size: 12.5px; text-decoration: underline; }
+
+    footer { text-align: center; padding: 20px 14px; font-size: 11.5px; color: var(--muted); }
+
+    /* Bar Keranjang Mengambang */
+    .float-cart {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      width: calc(100% - 28px); max-width: 560px; z-index: 50;
+      background: var(--gold); color: #110c09; border-radius: 14px;
+      padding: 11px 15px; display: none; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55); cursor: pointer; font-weight: 900;
+    }
+    .float-cart.show { display: flex; }
+
+    /* Modal Outreach Rahasia Panglima (?buat=1 / Tap Logo 5x) */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.82);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-bg.show { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); border: 1.5px solid var(--gold); border-radius: 16px; padding: 16px;
+    }
+    .tpl-out {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+      padding: 9px; font-size: 11.5px; color: #e7e5e4; white-space: pre-wrap; margin: 6px 0 8px;
+    }
+
+    @media (max-width: 600px) {
+      .nav-links .hide-mob { display: none; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-stripe"></div>
+
+  <header>
+    <div class="container nav">
+      <div class="brand" id="navBrand">☕ <span id="brandNameNav">Kedai Sultan</span></div>
+      <div class="nav-links">
+        <a href="#menu" class="hide-mob">Daftar Menu</a>
+        <a href="#lokasi" class="hide-mob">Lokasi</a>
+        <a href="#pesanan" class="btn-nav">🛒 Pesan (<span id="navCartCount">0</span>)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="loc-badge">📍 <span id="cityBadge">Jakarta</span> • Buka Setiap Hari 10.00 – 22.00</div>
+      <h1>Menu Segar &amp; Nikmat di <span id="heroShopName">Kedai Sultan</span></h1>
+      <p>
+        Pilih menu favoritmu langsung dari HP, cek harga transparan, lalu kirim pesanan ke WhatsApp kami—bisa makan di tempat, bungkus, atau pesan antar!
+      </p>
+      <div class="hero-btns">
+        <a href="#menu" class="btn btn-gold">📖 Lihat Daftar Menu</a>
+        <a href="#pesanan" class="btn btn-outline">🛒 Ringkasan Pesanan</a>
+      </div>
+    </section>
+
+    <!-- Daftar Menu Interaktif -->
+    <section id="menu">
+      <div class="sec-head">
+        <h2>📖 Buku Menu Digital</h2>
+        <p>Tap <b>+ Tambah</b> pada menu yang ingin dipesan</p>
+      </div>
+
+      <div class="cat-bar">
+        <button class="cat-btn active" data-cat="all" onclick="pilihKategori('all')">✨ Semua</button>
+        <button class="cat-btn" data-cat="makanan" onclick="pilihKategori('makanan')">🍛 Makanan</button>
+        <button class="cat-btn" data-cat="minuman" onclick="pilihKategori('minuman')">🥤 Minuman</button>
+        <button class="cat-btn" data-cat="camilan" onclick="pilihKategori('camilan')">🍟 Camilan &amp; Paket</button>
+      </div>
+
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <!-- Ringkasan Keranjang & Kirim WA -->
+    <section id="pesanan">
+      <div class="sec-head">
+        <h2>🛒 Rincian Pesanan Anda</h2>
+        <p>Pesanan akan langsung masuk ke WhatsApp <span id="orderShopSpan">kami</span></p>
+      </div>
+
+      <div class="order-box">
+        <div class="cart-summary" id="cartBox"></div>
+
+        <form onsubmit="kirimOrderWA(event)">
+          <div class="grid-2">
+            <div class="field">
+              <label for="oNama">Nama Pemesan *</label>
+              <input type="text" id="oNama" placeholder="Contoh: Kak Budi" required />
+            </div>
+            <div class="field">
+              <label for="oTipe">Cara Pesan *</label>
+              <select id="oTipe">
+                <option value="Makan di Tempat">🍽️ Makan di Tempat</option>
+                <option value="Bungkus / Ambil Sendiri">🛍️ Bungkus / Ambil Sendiri</option>
+                <option value="Pesan Antar">🛵 Pesan Antar</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="oCatatan">Catatan / Alamat Antar (Opsional)</label>
+            <input type="text" id="oCatatan" placeholder="Misal: Sambal dipisah, es sedang, atau alamat antar..." />
+          </div>
+          <button type="submit" class="btn-wa">📲 Kirim Pesanan ke WhatsApp</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Lokasi & Info -->
+    <section id="lokasi">
+      <div class="loc-card">
+        <div>
+          <h3>📍 Lokasi &amp; Jam Buka</h3>
+          <p><strong id="locShopName">Kedai Sultan</strong> — Area <span id="locCityName">Jakarta</span></p>
+          <p>⏰ Setiap Hari: 10.00 – 22.00 WIB</p>
+          <a id="mapsLink" href="#" target="_blank" rel="noopener">🗺️ Cari Lokasi di Google Maps ↗</a>
+        </div>
+        <div>
+          <h3>✨ Layanan Kami</h3>
+          <p>• Bahan segar dibuat langsung saat dipesan</p>
+          <p>• Bisa pesan duluan biar nggak nunggu lama</p>
+          <p>• Menerima pembayaran tunai maupun QRIS</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="footYear">2027</span> <strong id="footShopName">Kedai Sultan</strong> • Website Eksklusif oleh <a href="https://bheystudio.pages.dev" target="_blank" rel="noopener" style="color:var(--gold-l); font-weight:700;">BHEY Web Studio</a></p>
+  </footer>
+
+  <!-- Bar Keranjang Mengambang -->
+  <div class="float-cart" id="floatCart" onclick="keKeranjang()">
+    <span id="floatCartText">🛒 0 Item</span>
+    <span>Pesan Sekarang ➔</span>
+  </div>
+
+  <!-- Modal Outreach Rahasia Panglima (?buat=1 atau Tap Logo 5x) -->
+  <div class="modal-bg" id="outreachModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="color:var(--gold-l); font-size:14.5px;">☕ Pembuat Link Demo Kuliner (Khusus Panglima)</strong>
+        <button type="button" onclick="tutupOutreach()" style="background:#3a2b20; color:#fff; border:none; padding:4px 9px; border-radius:7px; cursor:pointer; font-weight:800;">✕</button>
+      </div>
+      <div class="field">
+        <label for="mToko">Nama Kafe / Warung Target (Dari Google Maps)</label>
+        <input type="text" id="mToko" placeholder="Contoh: Kopi Senja" oninput="updateOutreach()" />
+      </div>
+      <div class="field">
+        <label for="mKota">Kota / Daerah Target</label>
+        <input type="text" id="mKota" placeholder="Contoh: Bandung" oninput="updateOutreach()" />
+      </div>
+
+      <label style="font-size:11px; font-weight:800; color:var(--gold-l);">1. Pesan Izin Sopan (Tanpa Link — Anti-Banned WA!):</label>
+      <div class="tpl-out" id="mMsg1"></div>
+      <button type="button" class="btn btn-gold" style="width:100%; padding:8px; font-size:12px; margin-bottom:10px;" onclick="salinEl('mMsg1', 'Pesan #1 disalin!')">📋 Salin Pesan #1</button>
+
+      <label style="font-size:11px; font-weight:800; color:var(--gold-l);">2. Link Demo + Pesan #2 (Kirim setelah dia balas "Boleh"):</label>
+      <div class="tpl-out" id="mMsg2"></div>
+      <button type="button" class="btn btn-outline" style="width:100%; padding:8px; font-size:12px;" onclick="salinEl('mMsg2', 'Pesan #2 + Link Demo disalin!')">📋 Salin Pesan #2 + Link Demo</button>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_WA = "6285710094609";
+
+    const params = new URLSearchParams(window.location.search);
+    const paramToko = (params.get("toko") || "").trim().slice(0, 45);
+    const paramKota = (params.get("kota") || "").trim().slice(0, 40);
+    const paramWa = (params.get("wa") || "").replace(/[^0-9]/g, "");
+
+    const NAMA_TOKO = paramToko || "Kedai Sultan";
+    const KOTA_TOKO = paramKota || "Jakarta";
+    const WA_TOKO = paramWa || DEFAULT_WA;
+
+    // Set Tahun Otomatis & Terapkan Identitas Toko
+    document.getElementById("footYear").textContent = new Date().getFullYear();
+    document.title = `${NAMA_TOKO} — Daftar Menu & Pesan Online`;
+    document.getElementById("brandNameNav").textContent = NAMA_TOKO;
+    document.getElementById("cityBadge").textContent = KOTA_TOKO;
+    document.getElementById("heroShopName").textContent = NAMA_TOKO;
+    document.getElementById("orderShopSpan").textContent = NAMA_TOKO;
+    document.getElementById("locShopName").textContent = NAMA_TOKO;
+    document.getElementById("locCityName").textContent = KOTA_TOKO;
+    document.getElementById("footShopName").textContent = NAMA_TOKO;
+    document.getElementById("mapsLink").href = `https://maps.google.com/?q=${encodeURIComponent(NAMA_TOKO + " " + KOTA_TOKO)}`;
+
+    const MENU_ITEMS = [
+      { id: "m1", cat: "makanan", ico: "🍗", tag: "🔥 Best Seller", nama: "Ayam Bakar Madu", desc: "Ayam bakar bumbu madu gurih + nasi hangat, lalapan & sambal", harga: 28000 },
+      { id: "m2", cat: "makanan", ico: "🍛", tag: "⭐ Favorit", nama: "Nasi Goreng Spesial", desc: "Nasi goreng rempah dengan telur mata sapi & kerupuk", harga: 24000 },
+      { id: "m3", cat: "makanan", ico: "🍜", tag: "", nama: "Mie Nyemek Hangat", desc: "Mie kuah kental gurih dengan bakso, sawi & telur", harga: 20000 },
+      { id: "d1", cat: "minuman", ico: "☕", tag: "🔥 Best Seller", nama: "Kopi Susu Gula Aren", desc: "Espresso creamy berpadu gula aren murni & susu segar", harga: 18000 },
+      { id: "d2", cat: "minuman", ico: "🍵", tag: "", nama: "Matcha Latte Dingin", desc: "Teh hijau Jepang lembut dengan susu dingin creamy", harga: 22000 },
+      { id: "d3", cat: "minuman", ico: "🍋", tag: "", nama: "Es Teh Lemon Segar", desc: "Teh seduh pilihan dengan perasan jeruk lemon segar", harga: 10000 },
+      { id: "c1", cat: "camilan", ico: "🍟", tag: "⭐ Favorit", nama: "Kentang & Sosis Platter", desc: "Kentang goreng renyah & sosis panggang plus saus keju", harga: 20000 },
+      { id: "c2", cat: "camilan", ico: "🍱", tag: "💥 Paket Hemat", nama: "Paket Kenyang Berdua", desc: "2 Menu Makanan Utama + 2 Es Teh Lemon Segar", harga: 58000 }
+    ];
+
+    let activeCat = "all";
+    const cart = {}; // { id: qty }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    }
+    function rp(n) {
+      return "Rp " + Number(n || 0).toLocaleString("id-ID");
+    }
+
+    function pilihKategori(cat) {
+      activeCat = cat;
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
+      renderMenu();
+    }
+
+    function ubahQty(id, delta) {
+      const cur = cart[id] || 0;
+      const next = Math.max(0, cur + delta);
+      if (next === 0) delete cart[id];
+      else cart[id] = next;
+      renderMenu();
+      renderCart();
+    }
+
+    function renderMenu() {
+      const list = activeCat === "all" ? MENU_ITEMS : MENU_ITEMS.filter(m => m.cat === activeCat);
+      document.getElementById("menuGrid").innerHTML = list.map(m => {
+        const qty = cart[m.id] || 0;
+        return `
+          <div class="menu-card ${qty > 0 ? "in-cart" : ""}">
+            <div class="menu-ico">${m.ico}</div>
+            <div class="menu-body">
+              ${m.tag ? `<span class="menu-tag">${esc(m.tag)}</span>` : ""}
+              <h3>${esc(m.nama)}</h3>
+              <p>${esc(m.desc)}</p>
+              <div class="menu-foot">
+                <span class="menu-price">${rp(m.harga)}</span>
+                ${qty > 0 ? `
+                  <div class="qty-ctrl">
+                    <button type="button" class="qty-btn" onclick="ubahQty('${m.id}', -1)">−</button>
+                    <span class="qty-num">${qty}</span>
+                    <button type="button" class="qty-btn plus" onclick="ubahQty('${m.id}', 1)">+</button>
+                  </div>
+                ` : `
+                  <button type="button" class="add-btn" onclick="ubahQty('${m.id}', 1)">+ Tambah</button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCart() {
+      const entries = Object.entries(cart).filter(([, q]) => q > 0);
+      let totalQty = 0;
+      let totalHarga = 0;
+
+      const rows = entries.map(([id, qty]) => {
+        const item = MENU_ITEMS.find(x => x.id === id);
+        if (!item) return "";
+        const sub = item.harga * qty;
+        totalQty += qty;
+        totalHarga += sub;
+        return `
+          <div class="cart-row">
+            <span>${qty}x ${esc(item.nama)}</span>
+            <strong style="color:var(--gold-l);">${rp(sub)}</strong>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("navCartCount").textContent = totalQty;
+
+      const floatEl = document.getElementById("floatCart");
+      if (totalQty > 0) {
+        floatEl.classList.add("show");
+        document.getElementById("floatCartText").textContent = `🛒 ${totalQty} Item • ${rp(totalHarga)}`;
+      } else {
+        floatEl.classList.remove("show");
+      }
+
+      const box = document.getElementById("cartBox");
+      if (!totalQty) {
+        box.innerHTML = `<p style="text-align:center; font-size:12.5px; color:var(--muted);">Belum ada menu dipilih. Silakan tap <b>+ Tambah</b> di atas.</p>`;
+      } else {
+        box.innerHTML = `
+          ${rows}
+          <div class="cart-total">
+            <span>Total Estimasi</span>
+            <span>${rp(totalHarga)}</span>
+          </div>
+        `;
+      }
+    }
+
+    function keKeranjang() {
+      document.getElementById("pesanan").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function kirimOrderWA(e) {
+      e.preventDefault();
+      const entries = Object.entries(cart).filter(([, q]) => q > 0);
+      if (!entries.length) {
+        alert("Pilih minimal 1 menu di atas dulu ya!");
+        document.getElementById("menu").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+
+      const nama = document.getElementById("oNama").value.trim();
+      const tipe = document.getElementById("oTipe").value;
+      const catatan = document.getElementById("oCatatan").value.trim() || "-";
+
+      let total = 0;
+      const daftar = entries.map(([id, qty]) => {
+        const m = MENU_ITEMS.find(x => x.id === id);
+        const sub = m.harga * qty;
+        total += sub;
+        return `• ${qty}x ${m.nama} (${rp(sub)})`;
+      }).join("\n");
+
+      const pesan =
+`Halo *${NAMA_TOKO}*, saya mau pesan menu berikut:
+
+${daftar}
+
+*Total:* ${rp(total)}
+• *Nama:* ${nama}
+• *Cara Pesan:* ${tipe}
+• *Catatan:* ${catatan}
+
+Mohon konfirmasinya ya Kak! Terima kasih 🙏☕`;
+
+      const url = `https://wa.me/${WA_TOKO}?text=${encodeURIComponent(pesan)}`;
+      const win = window.open(url, "_blank", "noopener");
+      if (!win) window.location.href = url;
+    }
+
+    /* ==================== OUTREACH BUILDER KULINER ==================== */
+    let tapBrand = 0, tapTimer = null;
+    document.getElementById("navBrand").addEventListener("click", () => {
+      tapBrand++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapBrand = 0; }, 1800);
+      if (tapBrand >= 5) { tapBrand = 0; bukaOutreach(); }
+    });
+    if (params.get("buat") === "1") bukaOutreach();
+
+    function bukaOutreach() {
+      updateOutreach();
+      document.getElementById("outreachModal").classList.add("show");
+    }
+    function tutupOutreach() {
+      document.getElementById("outreachModal").classList.remove("show");
+    }
+    function updateOutreach() {
+      const toko = document.getElementById("mToko").value.trim() || "Kopi Senja";
+      const kota = document.getElementById("mKota").value.trim() || "Bandung";
+      const base = window.location.origin + window.location.pathname;
+      const demoUrl = `${base}?toko=${encodeURIComponent(toko)}&kota=${encodeURIComponent(kota)}`;
+
+      document.getElementById("mMsg1").textContent =
+`Permisi Kak, perkenalkan saya dari BHEY Web Studio.
+Tadi saya lihat profil *${toko}* di Google Maps belum terpasang link buku menu digital & pemesanannya.
+Kebetulan saya sudah buatkan contoh tampilan website menu khusus untuk *${toko}*. Boleh saya kirimkan link contohnya biar Kakak lihat dulu? 🙏`;
+
+      document.getElementById("mMsg2").textContent =
+`Terima kasih Kak! Ini contoh tampilan website menu khusus *${toko}*:
+👉 ${demoUrl}
+
+Pelanggan bisa langsung pilih menu, lihat total harga otomatis, lalu kirim pesanan ke WA *${toko}*—dan hemat tanpa biaya server bulanan!
+Semua foto & daftar menu bisa disesuaikan 100%, harganya lagi promo Rp 350rb–450rb saja. Kabari ya Kak! ☕✨`;
+    }
+
+    function salinEl(id, msg) {
+      const txt = document.getElementById(id).textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => alert(msg)).catch(() => prompt("Salin teks ini:", txt));
+      } else {
+        prompt("Salin teks ini:", txt);
+      }
+    }
+
+    renderMenu();
+    renderCart();
+  </script>
+</body>
+</html>
