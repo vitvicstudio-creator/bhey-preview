@@ -436,13 +436,6 @@
       return STUDIO_URL;
     }
     
-    function getDemoUrl(lead) {
-      if (lead.jenis === "barber") {
-        return `${BARBER_DEMO_BASE}?toko=${encodeURIComponent(lead.nama)}&kota=${encodeURIComponent(lead.kota)}`;
-      }
-      return STUDIO_URL;
-    }
-
     function kirimPesan1(id) {
       const item = leads.find(x => x.id === id);
       if (!item) return;
